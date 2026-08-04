@@ -1,0 +1,114 @@
+{
+  "template": "app",
+  "imports": {
+    "Volo.Abp.LeptonXLiteTheme": {
+      "version": "5.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.Account": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.OpenIddict": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.Identity": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.TenantManagement": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.SettingManagement": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.PermissionManagement": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.FeatureManagement": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    },
+    "Volo.Abp.BlobStoring.Database": {
+      "version": "10.5.0",
+      "isInstalled": true,
+      "creationTime": "08/04/2026 08:58:04 +00:00"
+    }
+  },
+  "folders": {
+    "items": {
+      "src": {},
+      "test": {}
+    }
+  },
+  "packages": {
+    "simple_cms.Application": {
+      "path": "src/simple_cms.Application/simple_cms.Application.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.Application.Tests": {
+      "path": "test/simple_cms.Application.Tests/simple_cms.Application.Tests.abppkg",
+      "folder": "test"
+    },
+    "simple_cms.Domain.Shared": {
+      "path": "src/simple_cms.Domain.Shared/simple_cms.Domain.Shared.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.Application.Contracts": {
+      "path": "src/simple_cms.Application.Contracts/simple_cms.Application.Contracts.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.HttpApi": {
+      "path": "src/simple_cms.HttpApi/simple_cms.HttpApi.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.HttpApi.Client": {
+      "path": "src/simple_cms.HttpApi.Client/simple_cms.HttpApi.Client.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.EntityFrameworkCore.Tests": {
+      "path": "test/simple_cms.EntityFrameworkCore.Tests/simple_cms.EntityFrameworkCore.Tests.abppkg",
+      "folder": "test"
+    },
+    "simple_cms.EntityFrameworkCore": {
+      "path": "src/simple_cms.EntityFrameworkCore/simple_cms.EntityFrameworkCore.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.TestBase": {
+      "path": "test/simple_cms.TestBase/simple_cms.TestBase.abppkg",
+      "folder": "test"
+    },
+    "simple_cms.Domain.Tests": {
+      "path": "test/simple_cms.Domain.Tests/simple_cms.Domain.Tests.abppkg",
+      "folder": "test"
+    },
+    "simple_cms.HttpApi.Client.ConsoleTestApp": {
+      "path": "test/simple_cms.HttpApi.Client.ConsoleTestApp/simple_cms.HttpApi.Client.ConsoleTestApp.abppkg",
+      "folder": "test"
+    },
+    "simple_cms.DbMigrator": {
+      "path": "src/simple_cms.DbMigrator/simple_cms.DbMigrator.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.HttpApi.Host": {
+      "path": "src/simple_cms.HttpApi.Host/simple_cms.HttpApi.Host.abppkg",
+      "folder": "src"
+    },
+    "simple_cms.Domain": {
+      "path": "src/simple_cms.Domain/simple_cms.Domain.abppkg",
+      "folder": "src"
+    }
+  }
+}

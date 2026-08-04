@@ -1,0 +1,23 @@
+<Solution>
+    <Configurations>
+        <Platform Name="Any CPU" />
+    </Configurations>
+    <Folder Name="/src/">
+        <Project Path="src/simple_cms.Domain/simple_cms.Domain.csproj" />
+        <Project Path="src/simple_cms.Application/simple_cms.Application.csproj" />
+        <Project Path="src/simple_cms.EntityFrameworkCore/simple_cms.EntityFrameworkCore.csproj" />
+        <Project Path="src/simple_cms.Domain.Shared/simple_cms.Domain.Shared.csproj" />
+        <Project Path="src/simple_cms.Application.Contracts/simple_cms.Application.Contracts.csproj" />
+        <Project Path="src/simple_cms.HttpApi/simple_cms.HttpApi.csproj" />
+        <Project Path="src/simple_cms.HttpApi.Client/simple_cms.HttpApi.Client.csproj" />
+        <Project Path="src/simple_cms.HttpApi.Host/simple_cms.HttpApi.Host.csproj" />
+        <Project Path="src/simple_cms.DbMigrator/simple_cms.DbMigrator.csproj" />
+    </Folder>
+    <Folder Name="/test/">
+        <Project Path="test/simple_cms.Application.Tests/simple_cms.Application.Tests.csproj" />
+        <Project Path="test/simple_cms.EntityFrameworkCore.Tests/simple_cms.EntityFrameworkCore.Tests.csproj" />
+        <Project Path="test/simple_cms.TestBase/simple_cms.TestBase.csproj" />
+        <Project Path="test/simple_cms.Domain.Tests/simple_cms.Domain.Tests.csproj" />
+        <Project Path="test/simple_cms.HttpApi.Client.ConsoleTestApp/simple_cms.HttpApi.Client.ConsoleTestApp.csproj" />
+    </Folder>
+</Solution>
