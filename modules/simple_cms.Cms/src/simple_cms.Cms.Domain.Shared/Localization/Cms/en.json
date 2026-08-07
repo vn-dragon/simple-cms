@@ -4,6 +4,10 @@
     "Cms": "CMS",
     "Menu:Cms": "CMS",
     "Pages": "Pages",
-    "Page": "Page"
+    "Page": "Page",
+    "Title": "Title",
+    "Slug": "Slug",
+    "Content": "Content",
+    "Cms:00001": "A page with the slug '{Slug}' already exists. Slugs must be unique."
   }
 }
