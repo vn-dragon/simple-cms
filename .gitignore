@@ -281,3 +281,6 @@ src/simple_cms.Blazor.Server.Tiered/Logs/*
 # IdentityServer temp files
 tempkey.rsa
 tempkey.jwk
+
+# plugins
+plugins/

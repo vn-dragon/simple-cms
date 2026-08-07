@@ -13,6 +13,14 @@
         <Project Path="src/simple_cms.HttpApi.Host/simple_cms.HttpApi.Host.csproj" />
         <Project Path="src/simple_cms.DbMigrator/simple_cms.DbMigrator.csproj" />
     </Folder>
+    <Folder Name="/modules/">
+        <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.Domain.Shared/simple_cms.Cms.Domain.Shared.csproj" />
+        <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.Domain/simple_cms.Cms.Domain.csproj" />
+        <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.Application.Contracts/simple_cms.Cms.Application.Contracts.csproj" />
+        <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.Application/simple_cms.Cms.Application.csproj" />
+        <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.EntityFrameworkCore/simple_cms.Cms.EntityFrameworkCore.csproj" />
+        <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.HttpApi/simple_cms.Cms.HttpApi.csproj" />
+    </Folder>
     <Folder Name="/test/">
         <Project Path="test/simple_cms.Application.Tests/simple_cms.Application.Tests.csproj" />
         <Project Path="test/simple_cms.EntityFrameworkCore.Tests/simple_cms.EntityFrameworkCore.Tests.csproj" />

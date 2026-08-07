@@ -49,6 +49,15 @@
     <PackageReference Include="Volo.Abp.Studio.Client.AspNetCore" Version="3.0.8" />
   </ItemGroup>
 
+  <!-- Build-order dependency only. ReferenceOutputAssembly="false" keeps the CMS
+       assemblies out of the host's compile references, so the host stays decoupled
+       and can only reach the plug-in through ABP's PlugInSources at runtime. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\modules\simple_cms.Cms\src\simple_cms.Cms.HttpApi\simple_cms.Cms.HttpApi.csproj"
+                      ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <Compile Remove="Logs\**" />
     <Content Remove="Logs\**" />

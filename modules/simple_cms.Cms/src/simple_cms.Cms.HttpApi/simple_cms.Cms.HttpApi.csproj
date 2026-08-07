@@ -1,0 +1,29 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <Import Project="..\..\..\..\common.props" />
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <RootNamespace>simple_cms.Cms</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\simple_cms.Cms.Application\simple_cms.Cms.Application.csproj" />
+    <ProjectReference Include="..\simple_cms.Cms.EntityFrameworkCore\simple_cms.Cms.EntityFrameworkCore.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Volo.Abp.AspNetCore.Mvc" Version="10.5.0" />
+  </ItemGroup>
+
+  <!-- The host does not reference this module; it loads the assemblies from the
+       plugins folder at runtime. Copy the CMS assemblies there after every build. -->
+  <Target Name="CopyToPlugInsFolder" AfterTargets="Build">
+    <ItemGroup>
+      <PlugInAssembly Include="$(TargetDir)simple_cms.Cms.*.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(PlugInAssembly)" DestinationFolder="$(MSBuildThisFileDirectory)..\..\..\..\plugins" />
+  </Target>
+
+</Project>
