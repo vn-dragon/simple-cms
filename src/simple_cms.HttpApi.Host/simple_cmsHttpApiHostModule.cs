@@ -24,6 +24,8 @@ using Volo.Abp.Account.Web;
 using Volo.Abp.AspNetCore.MultiTenancy;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.Autofac;
+using Volo.Abp.Caching;
+using Volo.Abp.Caching.StackExchangeRedis;
 using Volo.Abp.Localization;
 using Volo.Abp.Modularity;
 using Volo.Abp.UI.Navigation.Urls;
@@ -52,6 +54,7 @@ namespace simple_cms;
     typeof(simple_cmsEntityFrameworkCoreModule),
     typeof(AbpAccountWebOpenIddictModule),
     typeof(AbpSwashbuckleModule),
+    typeof(AbpCachingStackExchangeRedisModule),
     typeof(AbpAspNetCoreSerilogModule)
     )]
 public class simple_cmsHttpApiHostModule : AbpModule
@@ -127,6 +130,21 @@ public class simple_cmsHttpApiHostModule : AbpModule
         ConfigureSwagger(context, configuration);
         ConfigureVirtualFileSystem(context);
         ConfigureCors(context, configuration);
+        ConfigureDistributedCache();
+    }
+
+    /// <summary>
+    /// The host owns the cache backing store, not the plug-in: modules code against
+    /// IDistributedCache&lt;T&gt; and stay unaware of whether it is backed by memory or Redis.
+    /// AbpCachingStackExchangeRedisModule reads Redis:IsEnabled itself and falls back to the
+    /// in-memory implementation when it is false, so the app runs without a Redis server.
+    /// </summary>
+    private void ConfigureDistributedCache()
+    {
+        Configure<AbpDistributedCacheOptions>(options =>
+        {
+            options.KeyPrefix = "simple_cms:";
+        });
     }
 
     private void ConfigureStudio(IHostEnvironment hostingEnvironment)

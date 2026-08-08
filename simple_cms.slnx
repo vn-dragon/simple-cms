@@ -20,6 +20,7 @@
         <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.Application/simple_cms.Cms.Application.csproj" />
         <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.EntityFrameworkCore/simple_cms.Cms.EntityFrameworkCore.csproj" />
         <Project Path="modules/simple_cms.Cms/src/simple_cms.Cms.HttpApi/simple_cms.Cms.HttpApi.csproj" />
+        <Project Path="modules/simple_cms.Cms/test/simple_cms.Cms.Tests/simple_cms.Cms.Tests.csproj" />
     </Folder>
     <Folder Name="/test/">
         <Project Path="test/simple_cms.Application.Tests/simple_cms.Application.Tests.csproj" />

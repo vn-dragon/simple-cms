@@ -8,6 +8,11 @@
     "Title": "Title",
     "Slug": "Slug",
     "Content": "Content",
+    "Permission:Cms": "CMS",
+    "Permission:Pages": "Pages",
+    "Permission:Pages.Create": "Create",
+    "Permission:Pages.Edit": "Edit",
+    "Permission:Pages.Delete": "Delete",
     "Cms:00001": "A page with the slug '{Slug}' already exists. Slugs must be unique."
   }
 }

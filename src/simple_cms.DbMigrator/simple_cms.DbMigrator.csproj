@@ -20,6 +20,13 @@
     <ProjectReference Include="..\simple_cms.Application.Contracts\simple_cms.Application.Contracts.csproj" />
   </ItemGroup>
 
+  <!-- Build-order only, same as the host: guarantees plugins/ is current before seeding. -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\modules\simple_cms.Cms\src\simple_cms.Cms.HttpApi\simple_cms.Cms.HttpApi.csproj"
+                      ReferenceOutputAssembly="false"
+                      SkipGetTargetFrameworkProperties="true" />
+  </ItemGroup>
+
   <ItemGroup>
     <Compile Remove="Logs\**" />
     <Content Remove="Logs\**" />
