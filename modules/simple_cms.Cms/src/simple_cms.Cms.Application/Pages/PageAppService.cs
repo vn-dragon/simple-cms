@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Linq.Dynamic.Core;
 using System.Threading.Tasks;
@@ -14,8 +15,9 @@ namespace simple_cms.Cms.Pages;
 
 /// <summary>
 /// Management API for content entries. Reading through this service requires a permission;
-/// only <see cref="GetBySlugAsync"/> is public, because site visitors must be able to read
-/// published content without signing in.
+/// the public read paths (<see cref="GetBySlugAsync"/>, <see cref="GetHomePageAsync"/>,
+/// <see cref="GetNavigationAsync"/>) are anonymous, because site visitors must be able to
+/// browse published content without signing in.
 /// </summary>
 [Authorize(CmsPermissions.Pages.Default)]
 public class PageAppService : ApplicationService, IPageAppService
@@ -28,14 +30,18 @@ public class PageAppService : ApplicationService, IPageAppService
     /// so two tenants cannot read each other's cached content.</summary>
     protected IDistributedCache<PageCacheItem, string> PageCache { get; }
 
+    protected IDistributedCache<PageNavigationCacheItem, string> NavigationCache { get; }
+
     public PageAppService(
         IRepository<Page, Guid> pageRepository,
         PageManager pageManager,
-        IDistributedCache<PageCacheItem, string> pageCache)
+        IDistributedCache<PageCacheItem, string> pageCache,
+        IDistributedCache<PageNavigationCacheItem, string> navigationCache)
     {
         PageRepository = pageRepository;
         PageManager = pageManager;
         PageCache = pageCache;
+        NavigationCache = navigationCache;
     }
 
     /// <summary>Throws ABP's EntityNotFoundException (404) when the id is unknown.</summary>
@@ -54,22 +60,48 @@ public class PageAppService : ApplicationService, IPageAppService
             var page = await PageRepository.FindAsync(p => p.Slug == slug)
                        ?? throw new EntityNotFoundException(typeof(Page), slug);
 
-            return new PageCacheItem
-            {
-                Id = page.Id,
-                Title = page.Title,
-                Slug = page.Slug,
-                Content = page.Content
-            };
+            return ToCacheItem(page);
         });
 
-        return new PublicPageDto
+        return ToPublicDto(cacheItem!);
+    }
+
+    [AllowAnonymous]
+    public virtual async Task<PublicPageDto?> GetHomePageAsync()
+    {
+        var cacheItem = await PageCache.GetOrAddAsync(PageConsts.HomePageCacheKey, async () =>
         {
-            Id = cacheItem!.Id,
-            Title = cacheItem.Title,
-            Slug = cacheItem.Slug,
-            Content = cacheItem.Content
-        };
+            var page = await PageManager.FindHomePageAsync();
+
+            // Null means "no home page configured"; cache an empty marker so the miss is
+            // not repeated on every anonymous visit to the site root.
+            return page == null ? new PageCacheItem() : ToCacheItem(page);
+        });
+
+        return cacheItem == null || cacheItem.Id == Guid.Empty ? null : ToPublicDto(cacheItem);
+    }
+
+    [AllowAnonymous]
+    public virtual async Task<List<PageNavigationDto>> GetNavigationAsync()
+    {
+        var cacheItem = await NavigationCache.GetOrAddAsync(PageConsts.NavigationCacheKey, async () =>
+        {
+            var queryable = await PageRepository.GetQueryableAsync();
+
+            var items = await AsyncExecuter.ToListAsync(
+                queryable.OrderBy(p => p.Title)
+                    .Select(p => new PageNavigationDto
+                    {
+                        Id = p.Id,
+                        Title = p.Title,
+                        Slug = p.Slug,
+                        IsHomePage = p.IsHomePage
+                    }));
+
+            return new PageNavigationCacheItem { Items = items };
+        });
+
+        return cacheItem!.Items;
     }
 
     public virtual async Task<PagedResultDto<PageListDto>> GetListAsync(GetPagesInput input)
@@ -100,9 +132,11 @@ public class PageAppService : ApplicationService, IPageAppService
     [Authorize(CmsPermissions.Pages.Create)]
     public virtual async Task<PageDto> CreateAsync(CreateUpdatePageDto input)
     {
-        var page = await PageManager.CreateAsync(input.Title, input.Slug, input.Content);
+        var page = await PageManager.CreateAsync(input.Title, input.Slug, input.Content, input.IsMarkdown);
 
         await PageRepository.InsertAsync(page, autoSave: true);
+
+        await InvalidateAsync(page.Slug);
 
         return ObjectMapper.Map<Page, PageDto>(page);
     }
@@ -113,15 +147,31 @@ public class PageAppService : ApplicationService, IPageAppService
         var page = await PageRepository.GetAsync(id);
         var previousSlug = page.Slug;
 
-        await PageManager.UpdateAsync(page, input.Title, input.Slug, input.Content);
+        await PageManager.UpdateAsync(page, input.Title, input.Slug, input.Content, input.IsMarkdown);
 
         await PageRepository.UpdateAsync(page, autoSave: true);
 
-        // Evict both keys: the slug itself may have changed.
-        await PageCache.RemoveAsync(previousSlug);
-        await PageCache.RemoveAsync(page.Slug);
+        // Both keys: the slug itself may have changed.
+        await InvalidateAsync(previousSlug, page.Slug);
 
         return ObjectMapper.Map<Page, PageDto>(page);
+    }
+
+    [Authorize(CmsPermissions.Pages.Edit)]
+    public virtual async Task SetAsHomePageAsync(Guid id)
+    {
+        var page = await PageRepository.GetAsync(id);
+
+        var demoted = await PageManager.SetAsHomePageAsync(page);
+
+        if (demoted != null)
+        {
+            await PageRepository.UpdateAsync(demoted, autoSave: true);
+        }
+
+        await PageRepository.UpdateAsync(page, autoSave: true);
+
+        await InvalidateAsync(page.Slug, demoted?.Slug);
     }
 
     /// <summary>Soft delete: the row stays with IsDeleted = 1 and is filtered out of queries.</summary>
@@ -132,6 +182,46 @@ public class PageAppService : ApplicationService, IPageAppService
 
         await PageRepository.DeleteAsync(page, autoSave: true);
 
-        await PageCache.RemoveAsync(page.Slug);
+        await InvalidateAsync(page.Slug);
+    }
+
+    /// <summary>
+    /// Drops the affected slugs plus the home and navigation entries. Navigation and home
+    /// are cleared on every write rather than tracked precisely — any edit can change a
+    /// menu title, and an over-eager eviction is cheaper than serving stale navigation.
+    /// </summary>
+    private async Task InvalidateAsync(params string?[] slugs)
+    {
+        foreach (var slug in slugs.Where(s => !s.IsNullOrWhiteSpace()).Distinct())
+        {
+            await PageCache.RemoveAsync(slug!);
+        }
+
+        await PageCache.RemoveAsync(PageConsts.HomePageCacheKey);
+        await NavigationCache.RemoveAsync(PageConsts.NavigationCacheKey);
+    }
+
+    private static PageCacheItem ToCacheItem(Page page)
+    {
+        return new PageCacheItem
+        {
+            Id = page.Id,
+            Title = page.Title,
+            Slug = page.Slug,
+            Content = page.Content,
+            IsMarkdown = page.IsMarkdown
+        };
+    }
+
+    private static PublicPageDto ToPublicDto(PageCacheItem item)
+    {
+        return new PublicPageDto
+        {
+            Id = item.Id,
+            Title = item.Title,
+            Slug = item.Slug,
+            Content = item.Content,
+            IsMarkdown = item.IsMarkdown
+        };
     }
 }

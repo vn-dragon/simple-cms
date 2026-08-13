@@ -28,6 +28,9 @@ public static class CmsDbContextModelCreatingExtensions
 
             // Slugs are unique per tenant, enforced by the database as well as PageManager.
             b.HasIndex(x => new { x.TenantId, x.Slug }).IsUnique();
+
+            // Serves the anonymous home-page lookup on a cache miss.
+            b.HasIndex(x => new { x.TenantId, x.IsHomePage });
         });
     }
 }

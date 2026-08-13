@@ -1,5 +1,6 @@
 import { RoutesService, eLayoutType } from '@abp/ng.core';
 import { inject, provideAppInitializer } from '@angular/core';
+import { CmsNavigationService } from './cms/cms-navigation.service';
 export const APP_ROUTE_PROVIDER = [
   provideAppInitializer(() => {
     configureRoutes();
@@ -15,5 +16,16 @@ function configureRoutes() {
         order: 1,
         layout: eLayoutType.application,
       },
+      {
+        path: '/cms/pages',
+        name: 'Pages',
+        iconClass: 'fas fa-pen-to-square',
+        order: 3,
+        layout: eLayoutType.application,
+        requiredPolicy: 'Cms.Pages',
+      },
   ]);
+
+  // Adds the "Content" group plus one entry per published page.
+  inject(CmsNavigationService).initialize();
 }

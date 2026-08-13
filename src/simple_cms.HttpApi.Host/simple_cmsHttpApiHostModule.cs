@@ -24,6 +24,8 @@ using Volo.Abp.Account.Web;
 using Volo.Abp.AspNetCore.MultiTenancy;
 using Volo.Abp.AspNetCore.Mvc;
 using Volo.Abp.Autofac;
+using Volo.Abp.BlobStoring;
+using Volo.Abp.BlobStoring.Database;
 using Volo.Abp.Caching;
 using Volo.Abp.Caching.StackExchangeRedis;
 using Volo.Abp.Localization;
@@ -131,6 +133,24 @@ public class simple_cmsHttpApiHostModule : AbpModule
         ConfigureVirtualFileSystem(context);
         ConfigureCors(context, configuration);
         ConfigureDistributedCache();
+        ConfigureBlobStoring();
+    }
+
+    /// <summary>
+    /// Where uploaded files live is a host decision. The database provider is used because
+    /// the BLOB tables are already part of this application's schema, so there is nothing
+    /// extra to provision. Swapping to the file system or S3 is a change here only — the
+    /// CMS plug-in just names its container.
+    /// </summary>
+    private void ConfigureBlobStoring()
+    {
+        Configure<AbpBlobStoringOptions>(options =>
+        {
+            options.Containers.ConfigureAll((_, container) =>
+            {
+                container.UseDatabase();
+            });
+        });
     }
 
     /// <summary>

@@ -16,4 +16,6 @@ public class PageCacheItem
     public string Slug { get; set; } = string.Empty;
 
     public string Content { get; set; } = string.Empty;
+
+    public bool IsMarkdown { get; set; }
 }

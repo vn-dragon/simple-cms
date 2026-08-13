@@ -64,6 +64,12 @@ namespace simple_cms.Cms.Migrations
                         .HasDefaultValue(false)
                         .HasColumnName("IsDeleted");
 
+                    b.Property<bool>("IsHomePage")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsMarkdown")
+                        .HasColumnType("INTEGER");
+
                     b.Property<DateTime?>("LastModificationTime")
                         .HasColumnType("TEXT")
                         .HasColumnName("LastModificationTime");
@@ -87,6 +93,8 @@ namespace simple_cms.Cms.Migrations
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "IsHomePage");
 
                     b.HasIndex("TenantId", "Slug")
                         .IsUnique();

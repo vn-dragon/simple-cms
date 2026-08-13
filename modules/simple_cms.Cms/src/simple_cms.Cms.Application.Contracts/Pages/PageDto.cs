@@ -11,4 +11,8 @@ public class PageDto : AuditedEntityDto<Guid>
     public string Slug { get; set; } = string.Empty;
 
     public string Content { get; set; } = string.Empty;
+
+    public bool IsMarkdown { get; set; }
+
+    public bool IsHomePage { get; set; }
 }

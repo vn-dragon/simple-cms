@@ -21,4 +21,7 @@ public class CreateUpdatePageDto
     [Required]
     [StringLength(PageConsts.MaxContentLength)]
     public string Content { get; set; } = string.Empty;
+
+    /// <summary>Content is Markdown when true, raw HTML when false.</summary>
+    public bool IsMarkdown { get; set; }
 }

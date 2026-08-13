@@ -1,0 +1,88 @@
+<div class="card mb-4">
+  <div class="card-header">
+    <h5 class="mb-0">{{ isEdit() ? 'Edit page' : 'New page' }}</h5>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card-body">
+      <div class="mb-3">
+        <label class="form-label" for="title">Title</label>
+        <input
+          id="title"
+          type="text"
+          class="form-control"
+          formControlName="title"
+          [class.is-invalid]="f.title.touched && f.title.invalid"
+        />
+        @if (f.title.touched && f.title.hasError('required')) {
+          <div class="invalid-feedback">Title is required.</div>
+        }
+        @if (f.title.hasError('maxlength')) {
+          <div class="invalid-feedback">Title cannot exceed 128 characters.</div>
+        }
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label" for="slug">Slug</label>
+        <input
+          id="slug"
+          type="text"
+          class="form-control"
+          formControlName="slug"
+          placeholder="about-us"
+          [class.is-invalid]="f.slug.touched && f.slug.invalid"
+        />
+        <div class="form-text">The page will be served at /p/&lt;slug&gt;.</div>
+        @if (f.slug.touched && f.slug.hasError('required')) {
+          <div class="invalid-feedback">Slug is required.</div>
+        }
+        @if (f.slug.touched && f.slug.hasError('pattern')) {
+          <div class="invalid-feedback">
+            Use lower-case words separated by single hyphens, e.g. "about-us".
+          </div>
+        }
+      </div>
+
+      <div class="form-check form-switch mb-3">
+        <input
+          id="isMarkdown"
+          type="checkbox"
+          class="form-check-input"
+          formControlName="isMarkdown"
+        />
+        <label class="form-check-label" for="isMarkdown">
+          Content is Markdown (leave off for rich text / HTML)
+        </label>
+      </div>
+
+      <div class="mb-3">
+        <label class="form-label">Content</label>
+
+        @if (f.isMarkdown.value) {
+          <textarea
+            class="form-control font-monospace"
+            rows="14"
+            formControlName="content"
+            placeholder="# Heading"
+            [class.is-invalid]="f.content.touched && f.content.invalid"
+          ></textarea>
+        } @else {
+          <app-rich-text-editor formControlName="content" />
+        }
+
+        @if (f.content.touched && f.content.hasError('required')) {
+          <div class="text-danger small mt-1">Content is required.</div>
+        }
+      </div>
+    </div>
+
+    <div class="card-footer d-flex gap-2">
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        {{ saving() ? 'Saving…' : 'Save' }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelled.emit()">
+        Cancel
+      </button>
+    </div>
+  </form>
+</div>

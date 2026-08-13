@@ -22,7 +22,7 @@ public class PageManagerTests : CmsTestBase<CmsTestBaseModule>
     {
         var page = await WithUnitOfWorkAsync(async () =>
         {
-            var created = await _pageManager.CreateAsync("Home", "home", "<p>hi</p>");
+            var created = await _pageManager.CreateAsync("Home", "home", "<p>hi</p>", isMarkdown: false);
             return await _pageRepository.InsertAsync(created, autoSave: true);
         });
 
@@ -36,12 +36,12 @@ public class PageManagerTests : CmsTestBase<CmsTestBaseModule>
     {
         await WithUnitOfWorkAsync(async () =>
         {
-            var page = await _pageManager.CreateAsync("First", "duplicate-me", "<p>a</p>");
+            var page = await _pageManager.CreateAsync("First", "duplicate-me", "<p>a</p>", isMarkdown: false);
             await _pageRepository.InsertAsync(page, autoSave: true);
         });
 
         var exception = await Should.ThrowAsync<PageSlugAlreadyExistsException>(
-            () => WithUnitOfWorkAsync(() => _pageManager.CreateAsync("Second", "duplicate-me", "<p>b</p>")));
+            () => WithUnitOfWorkAsync(() => _pageManager.CreateAsync("Second", "duplicate-me", "<p>b</p>", isMarkdown: false)));
 
         exception.Code.ShouldBe(CmsErrorCodes.PageSlugAlreadyExists);
     }
@@ -51,7 +51,7 @@ public class PageManagerTests : CmsTestBase<CmsTestBaseModule>
     {
         var id = await WithUnitOfWorkAsync(async () =>
         {
-            var page = await _pageManager.CreateAsync("Keep", "keep-slug", "<p>a</p>");
+            var page = await _pageManager.CreateAsync("Keep", "keep-slug", "<p>a</p>", isMarkdown: false);
             await _pageRepository.InsertAsync(page, autoSave: true);
             return page.Id;
         });
@@ -60,7 +60,7 @@ public class PageManagerTests : CmsTestBase<CmsTestBaseModule>
         await WithUnitOfWorkAsync(async () =>
         {
             var page = await _pageRepository.GetAsync(id);
-            await _pageManager.UpdateAsync(page, "Keep v2", "keep-slug", "<p>b</p>");
+            await _pageManager.UpdateAsync(page, "Keep v2", "keep-slug", "<p>b</p>", isMarkdown: false);
             await _pageRepository.UpdateAsync(page, autoSave: true);
         });
 

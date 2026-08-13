@@ -77,6 +77,11 @@
                 "bundleName": "ngx-datatable-material"
               },
               {
+                "input": "node_modules/quill/dist/quill.snow.css",
+                "inject": true,
+                "bundleName": "quill-snow"
+              },
+              {
                 "input": "node_modules/@volo/ngx-lepton-x.lite/assets/css/bootstrap-dim.css",
                 "inject": false,
                 "bundleName": "bootstrap-dim"

@@ -1,3 +1,10 @@
+@if (homePage(); as page) {
+  <!-- A content entry is flagged as home page, so it renders instead of the stock landing page. -->
+  <article class="container py-4">
+    <h1 class="mb-4">{{ page.title }}</h1>
+    <app-content-renderer [content]="page.content ?? ''" [isMarkdown]="!!page.isMarkdown" />
+  </article>
+} @else {
 <div class="getting-started-page">
   <div class="row mb-3">
     <div class="col-xl-6 col-12 d-flex">
@@ -326,3 +333,4 @@
     </div>
   </div>
 </div>
+}

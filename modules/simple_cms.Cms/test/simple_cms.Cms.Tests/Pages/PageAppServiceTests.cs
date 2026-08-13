@@ -151,6 +151,66 @@ public class PageAppServiceTests : CmsTestBase<CmsTestBaseModule>
     }
 
     [Fact]
+    public async Task Should_Have_Only_One_Home_Page_At_A_Time()
+    {
+        var first = await CreateAsync("First", "first-home");
+        var second = await CreateAsync("Second", "second-home");
+
+        await _pageAppService.SetAsHomePageAsync(first.Id);
+        (await _pageAppService.GetHomePageAsync())!.Slug.ShouldBe("first-home");
+
+        // Promoting another page must demote the previous one, not add a second home.
+        await _pageAppService.SetAsHomePageAsync(second.Id);
+
+        (await _pageAppService.GetHomePageAsync())!.Slug.ShouldBe("second-home");
+        (await _pageAppService.GetAsync(first.Id)).IsHomePage.ShouldBeFalse();
+        (await _pageAppService.GetAsync(second.Id)).IsHomePage.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Should_Return_Null_Home_Page_When_None_Selected()
+    {
+        await CreateAsync("Ordinary", "ordinary");
+
+        (await _pageAppService.GetHomePageAsync()).ShouldBeNull();
+    }
+
+    [Fact]
+    public async Task Should_Expose_Navigation_And_Refresh_It_On_Change()
+    {
+        var page = await CreateAsync("Original Title", "nav-page");
+
+        var navigation = await _pageAppService.GetNavigationAsync();
+        navigation.ShouldContain(n => n.Slug == "nav-page" && n.Title == "Original Title");
+
+        await _pageAppService.UpdateAsync(page.Id, new CreateUpdatePageDto
+        {
+            Title = "Renamed",
+            Slug = "nav-page",
+            Content = "<p>body</p>"
+        });
+
+        // A stale menu title here would mean the navigation cache is not invalidated.
+        var refreshed = await _pageAppService.GetNavigationAsync();
+        refreshed.ShouldContain(n => n.Slug == "nav-page" && n.Title == "Renamed");
+    }
+
+    [Fact]
+    public async Task Should_Round_Trip_Markdown_Flag()
+    {
+        var created = await _pageAppService.CreateAsync(new CreateUpdatePageDto
+        {
+            Title = "Markdown Page",
+            Slug = "markdown-page",
+            Content = "# Heading",
+            IsMarkdown = true
+        });
+
+        created.IsMarkdown.ShouldBeTrue();
+        (await _pageAppService.GetBySlugAsync("markdown-page")).IsMarkdown.ShouldBeTrue();
+    }
+
+    [Fact]
     public async Task Should_Isolate_Content_Between_Tenants()
     {
         var tenantA = Guid.NewGuid();

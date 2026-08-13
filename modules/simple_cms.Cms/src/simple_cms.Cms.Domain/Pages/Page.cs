@@ -25,17 +25,27 @@ public class Page : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public virtual string Content { get; protected set; } = string.Empty;
 
+    /// <summary>When true, <see cref="Content"/> is Markdown; otherwise it is HTML.</summary>
+    public virtual bool IsMarkdown { get; protected set; }
+
+    /// <summary>
+    /// The single entry rendered at the site root. Exclusivity is enforced by
+    /// <see cref="PageManager.SetAsHomePageAsync"/>, which needs to see the other rows.
+    /// </summary>
+    public virtual bool IsHomePage { get; protected set; }
+
     protected Page()
     {
     }
 
-    internal Page(Guid id, string title, string slug, string content, Guid? tenantId = null)
+    internal Page(Guid id, string title, string slug, string content, bool isMarkdown, Guid? tenantId = null)
         : base(id)
     {
         TenantId = tenantId;
         SetTitle(title);
         SetSlug(slug);
         SetContent(content);
+        IsMarkdown = isMarkdown;
     }
 
     internal Page SetTitle(string title)
@@ -53,6 +63,18 @@ public class Page : FullAuditedAggregateRoot<Guid>, IMultiTenant
     internal Page SetContent(string content)
     {
         Content = Check.NotNullOrWhiteSpace(content, nameof(content), PageConsts.MaxContentLength);
+        return this;
+    }
+
+    internal Page SetIsMarkdown(bool isMarkdown)
+    {
+        IsMarkdown = isMarkdown;
+        return this;
+    }
+
+    internal Page SetHomePage(bool isHomePage)
+    {
+        IsHomePage = isHomePage;
         return this;
     }
 }
